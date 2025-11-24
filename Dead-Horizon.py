@@ -49,7 +49,7 @@ class Survivor:
         self.health = min(Max_Health, self.health + amount)
 
 @dataclass
-class GameState:
+class GameExo:
     day: int = 1
     sector: int = 0
     sectors_to_evac: int = Sectors_To_Evac
@@ -73,17 +73,22 @@ class GameState:
     
     # Utilities
 
+    @staticmethod
     def clamp(n, lo, hi):
         return max(lo, min(hi,n))
     
+    @staticmethod
     def safe_int(s, default):
         try:
             return int(s)
         except:
             return default
     
+    @staticmethod
     def prompt_choice(prompt, choices):
         while True:
+            if prompt:
+                print(prompt)
             for p, c in choices.items():
                 print(f" [{p}] {c}")
             sel = input("> ").strip().lower()
@@ -93,4 +98,77 @@ class GameState:
 
     # Save/Load Functionality
 
-    def save_game
+    @staticmethod
+    def save_game(state: "GameExo", filename = Save_File):
+        data = asdict(state)
+        data["squad"] = [asdict(s) for s in state.squad]
+        with open(filename, 'w', encoding = 'utf-8') as f:
+            json.dump(data, f, indent = 2)
+        print(f"\nGame saved to {filename}.\n")
+
+    @staticmethod
+    def load_game(filename = Save_File):
+        if not os.path.exists(filename):
+            print("\nNo save file found.\n")
+            return None
+        with open(filename, 'r', encoding = 'utf-8') as f:
+            data = json.load(f)
+        state = GameExo(
+            day = data["day"], 
+            sector = data.get("sector", 0), 
+            sectors_to_evac = data.get("sectors_to_evac", 
+            Sectors_To_Evac), 
+            supplies = data["supplies"], 
+            base_integrity = data["base_integrity"], 
+            squad = [Survivor(**s) for s in data["squad"]], 
+            morale = data.get("morale", 5), 
+            game_over = data.get("game_over", False)
+        )
+        print(f"\nLoaded Day {state.day} | Sector {state.sector}/{state.sectors_to_evac}\n")
+        return state
+    
+    # Displays
+
+    @staticmethod
+    def show_status(state: "GameExo"):
+        print("\n==== STATUS ====")
+        print(f"Day: {state.day}")
+        print(f"Evac Progress: Sector {state.sector}/{state.sectors_to_evac}")
+        print(f"Base Integrity: {state.base_integrity}/{Base_Max_Integrity}")
+        print(f"Morale: {state.morale}/10")
+        print("Supplies:")
+        for s, i in state.supplies.items():
+            print(f"  - {s.capitalize()}: {i}")
+        print("Squad:")
+        for s in state.squad:
+            badge = ("INFECTED" if s.infected and s.alive else "OK") if s.alive else "DECEASED"
+            print(f"  - {s.name}: HP {s.health}/{Max_Health} [{badge}]")
+        print("==================\n")
+
+    # Core Loops
+
+    def consume_rations(state: "GameExo", is_rest = False):
+        """Consume daily food & water; apply starvation/dehyrdration damage if short."""
+        alive = state.alive_members()
+        if not alive:
+            return
+        
+        num = len(alive)
+        food_need = num * Consumption_Per_Survivor_Per_Day["food"]
+        water_need = num * Consumption_Per_Survivor_Per_Day["water"]
+
+        if state.supplies['food'] >= food_need:
+            state.supplies['food'] -= food_need
+        else:
+            state.supplies['food'] = 0
+            print("⚠ Food is short—you are starving.")
+            for s in alive:
+                s.damage(1)
+
+        if state.supplies['water'] >= water_need:
+             state.supplies['water'] -= water_need
+        else:
+            state.supplies['water'] = 0
+            print("⚠ Out of water—you are dehydrated.")
+            for s in alive:
+                s.damage(1)
