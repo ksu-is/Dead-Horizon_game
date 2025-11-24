@@ -3,10 +3,10 @@
 ## Phase 1 - Core Game Setup (Nov 20 - Nov 24)
 - [X] Set up Config & Balancing Settings
 - [X] Set up 'Survivor' and 'GameState' classes 
-- [] Create main game loop (status screen + menu)
-- [] Add actions; relocate, rest, fortify, scavenge
-- [] Add systems for food, water, base integrity, infections, morale
-- [] Implement save/load (JSON)
+- [-] Create main game loop (status screen + menu)
+- [-] Add actions; relocate, rest, fortify, scavenge
+- [-] Add systems for food, water, base integrity, infections, morale
+- [X] Implement save/load (JSON)
 - [] Test a draft playthrough
 
 ## Phase 2 - Balancing & Gameplay Polish (Nov 25 - Dec 1)
