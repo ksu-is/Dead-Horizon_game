@@ -3,18 +3,18 @@
 ## Phase 1 - Core Game Setup (Nov 20 - Nov 24)
 - [X] Set up Config & Balancing Settings
 - [X] Set up 'Survivor' and 'GameState' classes 
-- [-] Create main game loop (status screen + menu)
-- [-] Add actions; relocate, rest, fortify, scavenge
-- [-] Add systems for food, water, base integrity, infections, morale
+- [x] Create main game loop (status screen + menu)
+- [x] Add actions; relocate, rest, fortify, scavenge
+- [x] Add systems for food, water, base integrity, infections, morale
 - [X] Implement save/load (JSON)
-- [] Test a draft playthrough
+- [x] Test a draft playthrough
 
 ## Phase 2 - Balancing & Gameplay Polish (Nov 25 - Dec 1)
 - [] Adjust horde, raider, and good event chances
 - [] Balance scavenger rewards and starting supplies
 - [] Tune infection progression and healing
 - [] Playtest for difficulty and game feel
-- [] Create PPT Splash Screen
+- [x] Create PPT Splash Screen
 
 ## Phase 3 - User Experience Improvements (Dec 2 - Dec 4)
 - [] Clean up formatting of status screen
